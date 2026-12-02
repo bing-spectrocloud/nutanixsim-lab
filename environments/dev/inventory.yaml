@@ -1,0 +1,222 @@
+clusters:
+- uuid: 20000000-0000-4000-8000-000000000002
+  name: dev-cluster-01
+  description: Single-node dev cluster (AHV)
+  version: '7.0'
+  hypervisor: AHV
+  nodes: 1
+  redundancy_factor: 1
+  timezone: America/Los_Angeles
+hosts:
+- uuid: 20000000-0000-4000-8000-000000000006
+  name: host-dev-01
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  ip_address: 10.20.10.11
+  hypervisor: AHV
+  cpu_cores: 16
+  cpu_sockets: 2
+  memory_mib: 131072
+  cpu_model: Intel Xeon Gold 6248R
+subnets:
+- uuid: 20000000-0000-4000-8000-000000000010
+  name: subnet-dev
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  vlan_id: 300
+  subnet_type: VLAN
+  ip_config:
+    subnet_ip: 10.20.30.0
+    prefix_length: 24
+    default_gateway_ip: 10.20.30.1
+    dhcp_server_enabled: true
+    ip_pool:
+    - start_ip: 10.20.30.50
+      end_ip: 10.20.30.150
+  dhcp_enabled: true
+  ip_assignment: DHCP
+images:
+- uuid: 20000000-0000-4000-8000-000000000011
+  name: win2022-iso
+  description: Windows Server 2022 ISO
+  type: ISO_IMAGE
+  size_bytes: 6442450944
+  size_gb: 6
+- uuid: 20000000-0000-4000-8000-000000000012
+  name: rhel9-iso
+  description: RHEL 9 ISO
+  type: ISO_IMAGE
+  size_bytes: 10737418240
+  size_gb: 10
+- uuid: 20000000-0000-4000-8000-000000000013
+  name: ubuntu-2404-iso
+  description: Ubuntu 24.04 LTS ISO
+  type: ISO_IMAGE
+  size_bytes: 6442450944
+  size_gb: 6
+- uuid: 20000000-0000-4000-8000-000000000014
+  name: ubuntu-2404-template
+  description: Ubuntu 24.04 golden template (disk image)
+  type: DISK_IMAGE
+  size_bytes: 42949672960
+  size_gb: 40
+storage_containers:
+- uuid: 20000000-0000-4000-8000-000000000015
+  name: container-ssd-prod
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  replication_factor: 2
+  erasure_coding: false
+  compression_enabled: true
+- uuid: 20000000-0000-4000-8000-000000000016
+  name: container-hdd-archive
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  replication_factor: 2
+  erasure_coding: false
+  compression_enabled: true
+- uuid: 20000000-0000-4000-8000-000000000017
+  name: container-dev
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  replication_factor: 1
+  erasure_coding: false
+  compression_enabled: true
+volume_groups: []
+categories:
+- uuid: 20000000-0000-4000-8000-000000000020
+  name: Environment:prod
+  category_name: Environment
+  value: prod
+  values:
+  - prod
+  description: Category Environment=prod
+- uuid: 20000000-0000-4000-8000-000000000021
+  name: Environment:dev
+  category_name: Environment
+  value: dev
+  values:
+  - dev
+  description: Category Environment=dev
+- uuid: 20000000-0000-4000-8000-000000000022
+  name: Owner:platform
+  category_name: Owner
+  value: platform
+  values:
+  - platform
+  description: Category Owner=platform
+- uuid: 20000000-0000-4000-8000-000000000023
+  name: Owner:dba
+  category_name: Owner
+  value: dba
+  values:
+  - dba
+  description: Category Owner=dba
+- uuid: 20000000-0000-4000-8000-000000000024
+  name: Owner:app-team
+  category_name: Owner
+  value: app-team
+  values:
+  - app-team
+  description: Category Owner=app-team
+- uuid: 20000000-0000-4000-8000-000000000025
+  name: Owner:dev-team
+  category_name: Owner
+  value: dev-team
+  values:
+  - dev-team
+  description: Category Owner=dev-team
+vms:
+- uuid: 20000000-0000-4000-8000-000000000031
+  name: win11-ws02
+  description: Windows 11 VM win11-ws02
+  guest_os: Windows 11
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 1
+  num_vcpus_per_socket: 8
+  memory_mib: 8192
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: PCI
+    size_gb: 256
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:0c
+  guest_tools:
+    state: DISABLED
+    version_status: not_installed
+    version: null
+    iso_mounted: false
+  cdrom:
+    image_uuid: 20000000-0000-4000-8000-000000000011
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000045
+  name: ubuntu2204-dev01
+  description: Ubuntu 22.04 VM ubuntu2204-dev01
+  guest_os: Ubuntu 22.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 8192
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 60
+    storage_container_uuid: 20000000-0000-4000-8000-000000000017
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:de:ad:01
+  guest_tools:
+    state: ENABLED
+    version_status: outdated
+    version: '1.3'
+    iso_mounted: false
+  cdrom:
+    image_uuid: 20000000-0000-4000-8000-000000000013
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000048
+  name: centos7-legacy02
+  description: CentOS 7 VM centos7-legacy02
+  guest_os: CentOS 7
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 1
+  num_vcpus_per_socket: 4
+  memory_mib: 8192
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: IDE
+    size_gb: 30
+    storage_container_uuid: 20000000-0000-4000-8000-000000000017
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:2e
+  guest_tools:
+    state: DISABLED
+    version_status: not_installed
+    version: null
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+snapshots: []
+protection_domains: []

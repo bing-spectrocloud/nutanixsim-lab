@@ -1,0 +1,1301 @@
+clusters:
+- uuid: 20000000-0000-4000-8000-000000000001
+  name: prod-cluster-01
+  description: Main production cluster (AHV)
+  version: '7.0'
+  hypervisor: AHV
+  nodes: 3
+  redundancy_factor: 2
+  timezone: America/Los_Angeles
+- uuid: 20000000-0000-4000-8000-000000000002
+  name: dev-cluster-01
+  description: Single-node dev cluster (AHV)
+  version: '7.0'
+  hypervisor: AHV
+  nodes: 1
+  redundancy_factor: 1
+  timezone: America/Los_Angeles
+hosts:
+- uuid: 20000000-0000-4000-8000-000000000003
+  name: host-prod-01
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  ip_address: 10.10.10.11
+  hypervisor: AHV
+  cpu_cores: 32
+  cpu_sockets: 2
+  memory_mib: 262144
+  cpu_model: Intel Xeon Gold 6248R
+- uuid: 20000000-0000-4000-8000-000000000004
+  name: host-prod-02
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  ip_address: 10.10.10.12
+  hypervisor: AHV
+  cpu_cores: 32
+  cpu_sockets: 2
+  memory_mib: 262144
+  cpu_model: Intel Xeon Gold 6248R
+- uuid: 20000000-0000-4000-8000-000000000005
+  name: host-prod-03
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  ip_address: 10.10.10.13
+  hypervisor: AHV
+  cpu_cores: 32
+  cpu_sockets: 2
+  memory_mib: 262144
+  cpu_model: Intel Xeon Gold 6248R
+- uuid: 20000000-0000-4000-8000-000000000006
+  name: host-dev-01
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  ip_address: 10.20.10.11
+  hypervisor: AHV
+  cpu_cores: 16
+  cpu_sockets: 2
+  memory_mib: 131072
+  cpu_model: Intel Xeon Gold 6248R
+subnets:
+- uuid: 20000000-0000-4000-8000-000000000007
+  name: subnet-mgmt
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  vlan_id: 10
+  subnet_type: VLAN
+  ip_config:
+    subnet_ip: 10.10.10.0
+    prefix_length: 24
+    default_gateway_ip: 10.10.10.1
+    dhcp_server_enabled: false
+    ip_pool: []
+  dhcp_enabled: false
+  ip_assignment: STATIC
+- uuid: 20000000-0000-4000-8000-000000000008
+  name: subnet-prod-web
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  vlan_id: 100
+  subnet_type: VLAN
+  ip_config:
+    subnet_ip: 10.10.100.0
+    prefix_length: 24
+    default_gateway_ip: 10.10.100.1
+    dhcp_server_enabled: true
+    ip_pool:
+    - start_ip: 10.10.100.50
+      end_ip: 10.10.100.150
+  dhcp_enabled: true
+  ip_assignment: DHCP
+- uuid: 20000000-0000-4000-8000-000000000009
+  name: subnet-prod-db
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  vlan_id: 200
+  subnet_type: VLAN
+  ip_config:
+    subnet_ip: 10.10.200.0
+    prefix_length: 24
+    default_gateway_ip: 10.10.200.1
+    dhcp_server_enabled: false
+    ip_pool: []
+  dhcp_enabled: false
+  ip_assignment: STATIC
+- uuid: 20000000-0000-4000-8000-000000000010
+  name: subnet-dev
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  vlan_id: 300
+  subnet_type: VLAN
+  ip_config:
+    subnet_ip: 10.20.30.0
+    prefix_length: 24
+    default_gateway_ip: 10.20.30.1
+    dhcp_server_enabled: true
+    ip_pool:
+    - start_ip: 10.20.30.50
+      end_ip: 10.20.30.150
+  dhcp_enabled: true
+  ip_assignment: DHCP
+images:
+- uuid: 20000000-0000-4000-8000-000000000011
+  name: win2022-iso
+  description: Windows Server 2022 ISO
+  type: ISO_IMAGE
+  size_bytes: 6442450944
+  size_gb: 6
+- uuid: 20000000-0000-4000-8000-000000000012
+  name: rhel9-iso
+  description: RHEL 9 ISO
+  type: ISO_IMAGE
+  size_bytes: 10737418240
+  size_gb: 10
+- uuid: 20000000-0000-4000-8000-000000000013
+  name: ubuntu-2404-iso
+  description: Ubuntu 24.04 LTS ISO
+  type: ISO_IMAGE
+  size_bytes: 6442450944
+  size_gb: 6
+- uuid: 20000000-0000-4000-8000-000000000014
+  name: ubuntu-2404-template
+  description: Ubuntu 24.04 golden template (disk image)
+  type: DISK_IMAGE
+  size_bytes: 42949672960
+  size_gb: 40
+storage_containers:
+- uuid: 20000000-0000-4000-8000-000000000015
+  name: container-ssd-prod
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  replication_factor: 2
+  erasure_coding: false
+  compression_enabled: true
+- uuid: 20000000-0000-4000-8000-000000000016
+  name: container-hdd-archive
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  replication_factor: 2
+  erasure_coding: false
+  compression_enabled: true
+- uuid: 20000000-0000-4000-8000-000000000017
+  name: container-dev
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  replication_factor: 1
+  erasure_coding: false
+  compression_enabled: true
+volume_groups:
+- uuid: 20000000-0000-4000-8000-000000000018
+  name: vg-shared-db
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  disk_size_gb: 2048
+  description: Shared volume group
+  sharing_status: SHARED
+- uuid: 20000000-0000-4000-8000-000000000019
+  name: vg-backup
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  disk_size_gb: 4096
+  description: Backup volume group
+  sharing_status: NOT_SHARED
+categories:
+- uuid: 20000000-0000-4000-8000-000000000020
+  name: Environment:prod
+  category_name: Environment
+  value: prod
+  values:
+  - prod
+  description: Category Environment=prod
+- uuid: 20000000-0000-4000-8000-000000000021
+  name: Environment:dev
+  category_name: Environment
+  value: dev
+  values:
+  - dev
+  description: Category Environment=dev
+- uuid: 20000000-0000-4000-8000-000000000022
+  name: Owner:platform
+  category_name: Owner
+  value: platform
+  values:
+  - platform
+  description: Category Owner=platform
+- uuid: 20000000-0000-4000-8000-000000000023
+  name: Owner:dba
+  category_name: Owner
+  value: dba
+  values:
+  - dba
+  description: Category Owner=dba
+- uuid: 20000000-0000-4000-8000-000000000024
+  name: Owner:app-team
+  category_name: Owner
+  value: app-team
+  values:
+  - app-team
+  description: Category Owner=app-team
+- uuid: 20000000-0000-4000-8000-000000000025
+  name: Owner:dev-team
+  category_name: Owner
+  value: dev-team
+  values:
+  - dev-team
+  description: Category Owner=dev-team
+vms:
+- uuid: 20000000-0000-4000-8000-000000000026
+  name: win2022-dc01
+  description: Windows Server 2022 VM win2022-dc01
+  guest_os: Windows Server 2022
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000003
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 8192
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: SCSI
+    size_gb: 100
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000007
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:02
+    ip_address: 10.10.10.21
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids:
+  - 20000000-0000-4000-8000-000000000056
+- uuid: 20000000-0000-4000-8000-000000000027
+  name: win2022-app01
+  description: Windows Server 2022 VM win2022-app01
+  guest_os: Windows Server 2022
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000004
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 4
+  memory_mib: 16384
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: SCSI
+    size_gb: 120
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  - bus: SCSI
+    size_gb: 500
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:04
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:05
+    ip_address: 10.10.200.21
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: 20000000-0000-4000-8000-000000000011
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids:
+  - 20000000-0000-4000-8000-000000000057
+- uuid: 20000000-0000-4000-8000-000000000028
+  name: win2019-sql01
+  description: Windows Server 2019 VM win2019-sql01
+  guest_os: Windows Server 2019
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000003
+  power_state: 'ON'
+  num_sockets: 4
+  num_vcpus_per_socket: 2
+  memory_mib: 65536
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 200
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  - bus: SCSI
+    size_gb: 2048
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+    volume_group_uuid: 20000000-0000-4000-8000-000000000018
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:06
+    ip_address: 10.10.200.22
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.4'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: dba
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000029
+  name: win2019-app01
+  description: Windows Server 2019 VM win2019-app01
+  guest_os: Windows Server 2019
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000005
+  power_state: 'OFF'
+  num_sockets: 1
+  num_vcpus_per_socket: 4
+  memory_mib: 8192
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SATA
+    size_gb: 80
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:08
+  guest_tools:
+    state: ENABLED
+    version_status: outdated
+    version: '1.2'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000030
+  name: win11-ws01
+  description: Windows 11 VM win11-ws01
+  guest_os: Windows 11
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000004
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 16384
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: SCSI
+    size_gb: 128
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:0a
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000031
+  name: win11-ws02
+  description: Windows 11 VM win11-ws02
+  guest_os: Windows 11
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 1
+  num_vcpus_per_socket: 8
+  memory_mib: 8192
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: PCI
+    size_gb: 256
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:0c
+  guest_tools:
+    state: DISABLED
+    version_status: not_installed
+    version: null
+    iso_mounted: false
+  cdrom:
+    image_uuid: 20000000-0000-4000-8000-000000000011
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000032
+  name: win11-gpu01
+  description: Windows 11 VM win11-gpu01
+  guest_os: Windows 11
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000005
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 4
+  memory_mib: 32768
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: PCI
+    size_gb: 512
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:0e
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids: []
+  gpu:
+    mode: PASSTHROUGH
+    vendor: NVIDIA
+    name: NVIDIA RTX A6000
+- uuid: 20000000-0000-4000-8000-000000000033
+  name: rhel9-web01
+  description: RHEL 9 VM rhel9-web01
+  guest_os: RHEL 9
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000003
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 8192
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: SCSI
+    size_gb: 60
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:10
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000034
+  name: rhel9-web02
+  description: RHEL 9 VM rhel9-web02
+  guest_os: RHEL 9
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000004
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 8192
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 60
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:12
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:13
+    ip_address: 10.10.200.31
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids:
+  - 20000000-0000-4000-8000-000000000058
+- uuid: 20000000-0000-4000-8000-000000000035
+  name: rhel9-db01
+  description: RHEL 9 VM rhel9-db01
+  guest_os: RHEL 9
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000005
+  power_state: 'ON'
+  num_sockets: 4
+  num_vcpus_per_socket: 2
+  memory_mib: 32768
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 100
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  - bus: SCSI
+    size_gb: 1024
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+    volume_group_uuid: 20000000-0000-4000-8000-000000000018
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:14
+    ip_address: 10.10.200.32
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: dba
+  snapshot_uuids:
+  - 20000000-0000-4000-8000-000000000062
+  - 20000000-0000-4000-8000-000000000063
+- uuid: 20000000-0000-4000-8000-000000000036
+  name: rhel9-app01
+  description: RHEL 9 VM rhel9-app01
+  guest_os: RHEL 9
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 1
+  num_vcpus_per_socket: 8
+  memory_mib: 16384
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: SATA
+    size_gb: 80
+    storage_container_uuid: 20000000-0000-4000-8000-000000000017
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:16
+  guest_tools:
+    state: ENABLED
+    version_status: outdated
+    version: '1.3'
+    iso_mounted: false
+  cdrom:
+    image_uuid: 20000000-0000-4000-8000-000000000012
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000037
+  name: rhel8-web01
+  description: RHEL 8 VM rhel8-web01
+  guest_os: RHEL 8
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000003
+  power_state: 'ON'
+  num_sockets: 1
+  num_vcpus_per_socket: 4
+  memory_mib: 4096
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 50
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:18
+  guest_tools:
+    state: DISABLED
+    version_status: not_installed
+    version: null
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000038
+  name: rhel8-app01
+  description: RHEL 8 VM rhel8-app01
+  guest_os: RHEL 8
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000004
+  power_state: 'OFF'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 8192
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: IDE
+    size_gb: 40
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000007
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:1a
+    ip_address: 10.10.10.41
+  guest_tools:
+    state: ENABLED
+    version_status: outdated
+    version: '1.2'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000039
+  name: rhel8-db01
+  description: RHEL 8 VM rhel8-db01
+  guest_os: RHEL 8
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000005
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 4
+  memory_mib: 16384
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 100
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  - bus: SCSI
+    size_gb: 500
+    storage_container_uuid: 20000000-0000-4000-8000-000000000016
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:1c
+    ip_address: 10.10.200.41
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.4'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: dba
+  snapshot_uuids:
+  - 20000000-0000-4000-8000-000000000059
+- uuid: 20000000-0000-4000-8000-000000000040
+  name: ubuntu2404-web01
+  description: Ubuntu 24.04 VM ubuntu2404-web01
+  guest_os: Ubuntu 24.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000003
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 8192
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: SCSI
+    size_gb: 40
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:1e
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000041
+  name: ubuntu2404-k8s01
+  description: Ubuntu 24.04 VM ubuntu2404-k8s01
+  guest_os: Ubuntu 24.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000004
+  power_state: 'ON'
+  num_sockets: 4
+  num_vcpus_per_socket: 2
+  memory_mib: 16384
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 80
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:20
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:21
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids:
+  - 20000000-0000-4000-8000-000000000060
+- uuid: 20000000-0000-4000-8000-000000000042
+  name: ubuntu2404-k8s02
+  description: Ubuntu 24.04 VM ubuntu2404-k8s02
+  guest_os: Ubuntu 24.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000005
+  power_state: 'ON'
+  num_sockets: 4
+  num_vcpus_per_socket: 2
+  memory_mib: 16384
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 80
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:22
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:23
+  guest_tools:
+    state: DISABLED
+    version_status: not_installed
+    version: null
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000043
+  name: ubuntu2404-ai01
+  description: Ubuntu 24.04 VM ubuntu2404-ai01
+  guest_os: Ubuntu 24.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000003
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 4
+  memory_mib: 65536
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: PCI
+    size_gb: 200
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  - bus: PCI
+    size_gb: 1000
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:24
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids: []
+  gpu:
+    mode: VIRTUAL
+    vendor: NVIDIA
+    name: NVIDIA vGPU grid_vgpu
+- uuid: 20000000-0000-4000-8000-000000000044
+  name: ubuntu2204-web01
+  description: Ubuntu 22.04 VM ubuntu2204-web01
+  guest_os: Ubuntu 22.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000004
+  power_state: 'ON'
+  num_sockets: 1
+  num_vcpus_per_socket: 2
+  memory_mib: 4096
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SATA
+    size_gb: 40
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:26
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.4'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000045
+  name: ubuntu2204-dev01
+  description: Ubuntu 22.04 VM ubuntu2204-dev01
+  guest_os: Ubuntu 22.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 8192
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 60
+    storage_container_uuid: 20000000-0000-4000-8000-000000000017
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:de:ad:01
+  guest_tools:
+    state: ENABLED
+    version_status: outdated
+    version: '1.3'
+    iso_mounted: false
+  cdrom:
+    image_uuid: 20000000-0000-4000-8000-000000000013
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000046
+  name: ubuntu2204-db01
+  description: Ubuntu 22.04 VM ubuntu2204-db01
+  guest_os: Ubuntu 22.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000005
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 4
+  memory_mib: 32768
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 100
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  - bus: SCSI
+    size_gb: 500
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:2a
+    ip_address: 10.10.200.51
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.4'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: dba
+  snapshot_uuids:
+  - 20000000-0000-4000-8000-000000000061
+- uuid: 20000000-0000-4000-8000-000000000047
+  name: centos7-legacy01
+  description: CentOS 7 VM centos7-legacy01
+  guest_os: CentOS 7
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000003
+  power_state: 'ON'
+  num_sockets: 1
+  num_vcpus_per_socket: 2
+  memory_mib: 4096
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: IDE
+    size_gb: 20
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000007
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:2c
+    ip_address: 10.10.10.61
+  guest_tools:
+    state: DISABLED
+    version_status: not_installed
+    version: null
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000048
+  name: centos7-legacy02
+  description: CentOS 7 VM centos7-legacy02
+  guest_os: CentOS 7
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 1
+  num_vcpus_per_socket: 4
+  memory_mib: 8192
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: IDE
+    size_gb: 30
+    storage_container_uuid: 20000000-0000-4000-8000-000000000017
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:2e
+  guest_tools:
+    state: DISABLED
+    version_status: not_installed
+    version: null
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000049
+  name: win2022-file01
+  description: Windows Server 2022 VM win2022-file01
+  guest_os: Windows Server 2022
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000004
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 16384
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SATA
+    size_gb: 100
+    storage_container_uuid: 20000000-0000-4000-8000-000000000016
+  - bus: SATA
+    size_gb: 2048
+    storage_container_uuid: 20000000-0000-4000-8000-000000000016
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:30
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000050
+  name: rhel9-cache01
+  description: RHEL 9 VM rhel9-cache01
+  guest_os: RHEL 9
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000005
+  power_state: 'ON'
+  num_sockets: 1
+  num_vcpus_per_socket: 8
+  memory_mib: 32768
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: PCI
+    size_gb: 100
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:32
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000051
+  name: ubuntu2404-mem01
+  description: Ubuntu 24.04 VM ubuntu2404-mem01
+  guest_os: Ubuntu 24.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000003
+  power_state: 'ON'
+  num_sockets: 2
+  num_vcpus_per_socket: 4
+  memory_mib: 131072
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: SCSI
+    size_gb: 80
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:34
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: platform
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000052
+  name: win2019-rds01
+  description: Windows Server 2019 VM win2019-rds01
+  guest_os: Windows Server 2019
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000004
+  power_state: 'ON'
+  num_sockets: 4
+  num_vcpus_per_socket: 2
+  memory_mib: 32768
+  boot:
+    firmware: UEFI
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 120
+    storage_container_uuid: 20000000-0000-4000-8000-000000000015
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000008
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:36
+  - subnet_uuid: 20000000-0000-4000-8000-000000000007
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:37
+    ip_address: 10.10.10.71
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.4'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: app-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000053
+  name: ubuntu2204-test01
+  description: Ubuntu 22.04 VM ubuntu2204-test01
+  guest_os: Ubuntu 22.04
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 1
+  num_vcpus_per_socket: 2
+  memory_mib: 4096
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SATA
+    size_gb: 20
+    storage_container_uuid: 20000000-0000-4000-8000-000000000017
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:38
+  guest_tools:
+    state: DISABLED
+    version_status: not_installed
+    version: null
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000054
+  name: win11-dev01
+  description: Windows 11 VM win11-dev01
+  guest_os: Windows 11
+  cluster_uuid: 20000000-0000-4000-8000-000000000002
+  host_uuid: 20000000-0000-4000-8000-000000000006
+  power_state: 'OFF'
+  num_sockets: 2
+  num_vcpus_per_socket: 4
+  memory_mib: 16384
+  boot:
+    firmware: UEFI
+    secure_boot: true
+  disks:
+  - bus: SCSI
+    size_gb: 128
+    storage_container_uuid: 20000000-0000-4000-8000-000000000017
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000010
+    ip_mode: DHCP
+    mac_address: 50:6b:8d:00:00:3a
+  guest_tools:
+    state: ENABLED
+    version_status: outdated
+    version: '1.3'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: dev
+    Owner: dev-team
+  snapshot_uuids: []
+- uuid: 20000000-0000-4000-8000-000000000055
+  name: rhel9-backup01
+  description: RHEL 9 VM rhel9-backup01
+  guest_os: RHEL 9
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  host_uuid: 20000000-0000-4000-8000-000000000005
+  power_state: 'OFF'
+  num_sockets: 2
+  num_vcpus_per_socket: 2
+  memory_mib: 16384
+  boot:
+    firmware: BIOS
+    secure_boot: false
+  disks:
+  - bus: SCSI
+    size_gb: 200
+    storage_container_uuid: 20000000-0000-4000-8000-000000000016
+  - bus: SCSI
+    size_gb: 4096
+    storage_container_uuid: 20000000-0000-4000-8000-000000000016
+    volume_group_uuid: 20000000-0000-4000-8000-000000000019
+  nics:
+  - subnet_uuid: 20000000-0000-4000-8000-000000000009
+    ip_mode: STATIC
+    mac_address: 50:6b:8d:00:00:3c
+    ip_address: 10.10.200.61
+  guest_tools:
+    state: ENABLED
+    version_status: installed
+    version: '1.5'
+    iso_mounted: false
+  cdrom:
+    image_uuid: null
+  categories:
+    Environment: prod
+    Owner: dba
+  snapshot_uuids:
+  - 20000000-0000-4000-8000-000000000064
+snapshots:
+- uuid: 20000000-0000-4000-8000-000000000056
+  name: pre-patch-2026-01
+  vm_uuid: 20000000-0000-4000-8000-000000000026
+  vm_name: win2022-dc01
+  description: Snapshot pre-patch-2026-01 of win2022-dc01
+- uuid: 20000000-0000-4000-8000-000000000057
+  name: release-1.0
+  vm_uuid: 20000000-0000-4000-8000-000000000027
+  vm_name: win2022-app01
+  description: Snapshot release-1.0 of win2022-app01
+- uuid: 20000000-0000-4000-8000-000000000058
+  name: before-upgrade
+  vm_uuid: 20000000-0000-4000-8000-000000000034
+  vm_name: rhel9-web02
+  description: Snapshot before-upgrade of rhel9-web02
+- uuid: 20000000-0000-4000-8000-000000000059
+  name: q-end-close
+  vm_uuid: 20000000-0000-4000-8000-000000000039
+  vm_name: rhel8-db01
+  description: Snapshot q-end-close of rhel8-db01
+- uuid: 20000000-0000-4000-8000-000000000060
+  name: k8s-1.30-upgrade
+  vm_uuid: 20000000-0000-4000-8000-000000000041
+  vm_name: ubuntu2404-k8s01
+  description: Snapshot k8s-1.30-upgrade of ubuntu2404-k8s01
+- uuid: 20000000-0000-4000-8000-000000000061
+  name: weekly-2026-w03
+  vm_uuid: 20000000-0000-4000-8000-000000000046
+  vm_name: ubuntu2204-db01
+  description: Snapshot weekly-2026-w03 of ubuntu2204-db01
+- uuid: 20000000-0000-4000-8000-000000000062
+  name: before-schema-change
+  vm_uuid: 20000000-0000-4000-8000-000000000035
+  vm_name: rhel9-db01
+  description: Snapshot before-schema-change of rhel9-db01
+- uuid: 20000000-0000-4000-8000-000000000063
+  name: weekly-2026-w03
+  vm_uuid: 20000000-0000-4000-8000-000000000035
+  vm_name: rhel9-db01
+  description: Snapshot weekly-2026-w03 of rhel9-db01
+- uuid: 20000000-0000-4000-8000-000000000064
+  name: monthly-2026-01
+  vm_uuid: 20000000-0000-4000-8000-000000000055
+  vm_name: rhel9-backup01
+  description: Snapshot monthly-2026-01 of rhel9-backup01
+protection_domains:
+- uuid: 20000000-0000-4000-8000-000000000065
+  name: pd-prod-critical
+  description: Protection domain for critical prod VMs
+  cluster_uuid: 20000000-0000-4000-8000-000000000001
+  vm_uuids:
+  - 20000000-0000-4000-8000-000000000026
+  - 20000000-0000-4000-8000-000000000028
+  - 20000000-0000-4000-8000-000000000035
+  - 20000000-0000-4000-8000-000000000055
+  - 20000000-0000-4000-8000-000000000046
+  schedule: daily
+  retention_days: 7

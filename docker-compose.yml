@@ -1,0 +1,23 @@
+# nutanixsim-lab — one container: the Prism API serving every
+# environment in environments/ from memory.
+#
+#   docker compose up -d --build     # build the image and start
+#   docker compose logs -f nutanixsim-lab
+#   docker compose down
+#
+# The API listens on 0.0.0.0:9440 inside the container, published here
+# on 127.0.0.1:9440. Prism endpoints are plain HTTP locally (Render
+# terminates TLS in production). NUTANIXSIM_ENVS (comma-separated,
+# e.g. NUTANIXSIM_ENVS=default) limits which environments load; the
+# default is all of them.
+services:
+  nutanixsim-lab:
+    build: .
+    container_name: nutanixsim-lab
+    ports:
+      - "127.0.0.1:9440:9440"
+    environment:
+      - PORT=9440
+      - NUTANIXSIM_USERNAME=${NUTANIXSIM_USERNAME:-admin}
+      - NUTANIXSIM_PASSWORD=${NUTANIXSIM_PASSWORD:-NutanixLab123}
+      # - NUTANIXSIM_ENVS=default
