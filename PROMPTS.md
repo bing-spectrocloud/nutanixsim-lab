@@ -59,3 +59,35 @@ push workflow files — it is added via the GitHub web UI, the same
 split as vcsim-lab). 46 tests pass; live verify 20/20 checks pass.
 The empty repo `squarebing/nutanixsim-lab` was created by Bing on
 github.com (the connector cannot create repos).
+
+## 3. 2026-12-02 — Pipeline live on Render
+
+Bing added the workflow via the GitHub web UI (as
+`.github/workflows/nutanixsim-lab-docker-publish.yml`, commit a2df2ec)
+and added the repo secrets (DOCKERHUB_USERNAME / DOCKERHUB_TOKEN /
+RENDER_DEPLOY_HOOK). The first run failed at the secrets check (same
+sequencing as vcsim-lab); after the secrets were in, the re-run went
+green, published `squarebing/nutanixsim-lab:latest` to Docker Hub,
+and the Render Blueprint service came up at
+https://nutanixsim-lab.onrender.com with NUTANIXSIM_ENVS=default.
+Verified live from outside: /health ok (30 VMs, 65 objects), v3 list
+total_matches 30, v4 totalAvailableResults 30, and the same UUID
+(20000000-0000-4000-8000-000000000026, win2022-dc01) resolves on
+both surfaces. (Local PROMPTS.md entry — reaches GitHub on the next
+snapshot push.)
+
+## 4. 2026-12-02 — More v3 and v4 examples in the README
+
+> can you add more v3 and v4 examples in the readme
+
+Outcome: a new "API examples" section between Endpoints and the
+CI/CD pipeline — v3 list/pagination/filters, list calls for every
+kind, get-by-UUID for six kinds, and a trimmed real VM list
+response; v4 list with $limit/$page/$filter, all four collections,
+get-by-extId, and a trimmed real VM response; a cross-API example
+showing the same UUID on both surfaces (win2022-dc01,
+20000000-0000-4000-8000-000000000026); and ?env= / X-Environment
+examples. Sample outputs were generated from the actual store
+renderers and checked against the code (v3 list metadata, v4
+$metadata flags shape, kind singulars, 404 body) rather than
+written from memory.

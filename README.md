@@ -252,6 +252,210 @@ List query params: `$limit`, `$page` (0-based), `$filter`
 `{data: [...], $metadata: {totalAvailableResults}}`. A single-object
 GET returns `{data: {...}, $metadata: {...}}`.
 
+## API examples
+
+All examples use the local base URL `http://127.0.0.1:9440`. The
+hosted instance takes the same paths — just swap the base for
+`https://nutanixsim-lab.onrender.com`. No credentials are needed
+(the lab login `admin` / `NutanixLab123` is accepted but not
+enforced, so `-u admin:NutanixLab123` works too if your client
+insists on sending auth). Responses below are trimmed with `…`
+where a field repeats.
+
+### Prism v3
+
+List the first page of VMs (v3 lists are POSTs with a JSON body):
+
+```bash
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/vms/list \
+  -H 'Content-Type: application/json' \
+  -d '{"kind": "vm", "length": 2, "offset": 0}'
+```
+
+```json
+{
+  "entities": [
+    {
+      "spec": {
+        "name": "win2022-dc01",
+        "resources": {
+          "num_sockets": 2, "num_vcpus_per_socket": 2,
+          "memory_size_mib": 8192, "power_state": "ON",
+          "disk_list": [ … ], "nic_list": [ … ],
+          "boot_config": {"boot_type": "UEFI", "enable_secure_boot": true, …},
+          "guest_os": "Windows Server 2022"
+        },
+        "cluster_reference": {"kind": "cluster",
+          "uuid": "20000000-0000-4000-8000-000000000001", "name": "prod-cluster-01"}
+      },
+      "status": {"name": "win2022-dc01", "state": "COMPLETE",
+                 "resources": { …, "power_state": "ON",
+                   "host_reference": {"kind": "host",
+                     "uuid": "20000000-0000-4000-8000-000000000003", "name": "host-prod-01"}}},
+      "metadata": {"kind": "vm", "uuid": "20000000-0000-4000-8000-000000000026",
+                   "categories": {"Environment": "prod", "Owner": "platform"}}
+    },
+    { … win2022-app01 … }
+  ],
+  "metadata": {"total_matches": 30, "length": 2, "offset": 0, "kind": "vm"}
+}
+```
+
+Page through the rest by moving `offset` (`length` is the page size):
+
+```bash
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/vms/list \
+  -H 'Content-Type: application/json' \
+  -d '{"kind": "vm", "length": 10, "offset": 20}'
+```
+
+Filter (subset: `==` / `!=` on `name` and `power_state`, `;` = AND):
+
+```bash
+# Only powered-on VMs
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/vms/list \
+  -H 'Content-Type: application/json' \
+  -d '{"kind": "vm", "length": 50, "filter": "power_state==ON"}'
+
+# One VM by name; and powered-off VMs that are not the legacy CentOS box
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/vms/list \
+  -H 'Content-Type: application/json' \
+  -d '{"kind": "vm", "filter": "name==rhel9-db01"}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/vms/list \
+  -H 'Content-Type: application/json' \
+  -d '{"kind": "vm", "filter": "power_state==OFF;name!=centos7-legacy02"}'
+```
+
+Every other kind lists the same way — only the path and `kind` change:
+
+```bash
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/hosts/list \
+  -H 'Content-Type: application/json' -d '{"kind": "host", "length": 20}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/clusters/list \
+  -H 'Content-Type: application/json' -d '{"kind": "cluster", "length": 20}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/subnets/list \
+  -H 'Content-Type: application/json' -d '{"kind": "subnet", "length": 20}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/images/list \
+  -H 'Content-Type: application/json' -d '{"kind": "image", "length": 20}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/volume_groups/list \
+  -H 'Content-Type: application/json' -d '{"kind": "volume_group", "length": 20}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/storage_containers/list \
+  -H 'Content-Type: application/json' -d '{"kind": "storage_container", "length": 20}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/categories/list \
+  -H 'Content-Type: application/json' -d '{"kind": "category", "length": 20}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/snapshots/list \
+  -H 'Content-Type: application/json' -d '{"kind": "snapshot", "length": 20}'
+curl -s -X POST http://127.0.0.1:9440/api/nutanix/v3/protection_domains/list \
+  -H 'Content-Type: application/json' -d '{"kind": "protection_domain", "length": 20}'
+```
+
+Get one object by UUID:
+
+```bash
+curl -s http://127.0.0.1:9440/api/nutanix/v3/vms/20000000-0000-4000-8000-000000000026
+curl -s http://127.0.0.1:9440/api/nutanix/v3/clusters/20000000-0000-4000-8000-000000000001
+curl -s http://127.0.0.1:9440/api/nutanix/v3/hosts/20000000-0000-4000-8000-000000000003
+curl -s http://127.0.0.1:9440/api/nutanix/v3/subnets/20000000-0000-4000-8000-000000000007
+curl -s http://127.0.0.1:9440/api/nutanix/v3/images/20000000-0000-4000-8000-000000000011
+curl -s http://127.0.0.1:9440/api/nutanix/v3/volume_groups/20000000-0000-4000-8000-000000000018
+```
+
+An unknown UUID returns `404` with a v3-style error body.
+
+### Prism v4
+
+v4 lists are plain GETs with query parameters (`$limit`, 0-based
+`$page`, single-clause `$filter`); quote the URL so the shell does
+not eat the `$`:
+
+```bash
+curl -s 'http://127.0.0.1:9440/api/vmm/v4.0/ahv/config/vms?$limit=2&$page=0'
+```
+
+```json
+{
+  "data": [
+    {
+      "$objectType": "vmm.v4.ahv.config.Vm",
+      "extId": "20000000-0000-4000-8000-000000000026",
+      "name": "win2022-dc01",
+      "numSockets": 2, "numCoresPerSocket": 2,
+      "memorySizeBytes": 8589934592, "powerState": "ON",
+      "disks": [ … ], "nics": [ … ],
+      "bootConfig": {"$objectType": "vmm.v4.ahv.config.UefiBoot",
+                     "isSecureBootEnabled": true, …},
+      "guestOsName": "Windows Server 2022",
+      "cluster": {"extId": "20000000-0000-4000-8000-000000000001"},
+      "host": {"extId": "20000000-0000-4000-8000-000000000003"}
+    },
+    { … win2022-app01 … }
+  ],
+  "$metadata": {"totalAvailableResults": 30,
+                "flags": [{"name": "hasError", "value": false}], "links": []}
+}
+```
+
+Next page, and a name filter:
+
+```bash
+curl -s 'http://127.0.0.1:9440/api/vmm/v4.0/ahv/config/vms?$limit=10&$page=2'
+curl -s "http://127.0.0.1:9440/api/vmm/v4.0/ahv/config/vms?\$filter=name%20eq%20'rhel9-db01'"
+```
+
+The other v4 collections:
+
+```bash
+curl -s 'http://127.0.0.1:9440/api/clustermgmt/v4.0/config/clusters?$limit=10'
+curl -s 'http://127.0.0.1:9440/api/clustermgmt/v4.0/config/hosts?$limit=10'
+curl -s 'http://127.0.0.1:9440/api/networking/v4.0/config/subnets?$limit=10'
+curl -s 'http://127.0.0.1:9440/api/vmm/v4.0/content/images?$limit=10'
+```
+
+Get one object by `extId`:
+
+```bash
+curl -s http://127.0.0.1:9440/api/vmm/v4.0/ahv/config/vms/20000000-0000-4000-8000-000000000026
+curl -s http://127.0.0.1:9440/api/clustermgmt/v4.0/config/clusters/20000000-0000-4000-8000-000000000001
+curl -s http://127.0.0.1:9440/api/clustermgmt/v4.0/config/hosts/20000000-0000-4000-8000-000000000003
+curl -s http://127.0.0.1:9440/api/networking/v4.0/config/subnets/20000000-0000-4000-8000-000000000007
+curl -s http://127.0.0.1:9440/api/vmm/v4.0/content/images/20000000-0000-4000-8000-000000000011
+```
+
+### Same object, both APIs
+
+The v3 `metadata.uuid` and the v4 `extId` are the same value, so a
+collector can cross-reference the two surfaces directly:
+
+```bash
+UUID=20000000-0000-4000-8000-000000000026   # win2022-dc01
+curl -s http://127.0.0.1:9440/api/nutanix/v3/vms/$UUID \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["metadata"]["uuid"], d["spec"]["name"])'
+curl -s http://127.0.0.1:9440/api/vmm/v4.0/ahv/config/vms/$UUID \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin)["data"]; print(d["extId"], d["name"])'
+# both print: 20000000-0000-4000-8000-000000000026 win2022-dc01
+```
+
+### Picking an environment (lab extension)
+
+Both surfaces accept `?env=` per request (or an `X-Environment`
+header); real Prism has no equivalent:
+
+```bash
+# The 3-VM dev environment, on both surfaces
+curl -s -X POST 'http://127.0.0.1:9440/api/nutanix/v3/vms/list?env=dev' \
+  -H 'Content-Type: application/json' -d '{"kind": "vm", "length": 20}'
+curl -s 'http://127.0.0.1:9440/api/vmm/v4.0/ahv/config/vms?env=dev&$limit=20'
+curl -s -H 'X-Environment: dev' 'http://127.0.0.1:9440/api/vmm/v4.0/ahv/config/vms?$limit=20'
+
+# What's loaded, and which environment is active
+curl -s http://127.0.0.1:9440/api/environments
+curl -s http://127.0.0.1:9440/health
+```
+
+(On the hosted instance only `default` is loaded —
+`NUTANIXSIM_ENVS=default` — so `?env=dev` answers there only when
+the variable is widened.)
+
 ## CI/CD pipeline (Docker Hub → Render)
 
 Same shape as vcsim-lab: a push to `main` builds the image, pushes it
