@@ -91,3 +91,22 @@ examples. Sample outputs were generated from the actual store
 renderers and checked against the code (v3 list metadata, v4
 $metadata flags shape, kind singulars, 404 body) rather than
 written from memory.
+
+## 5. 2026-12-02 — Deploy directly to Render, no Docker Hub
+
+> update nutanix-lab and vcsim-lab, so the workflow goes directly
+> to render, without going through docker hub
+
+Outcome: both labs switched from the Docker Hub pipeline to direct
+Render deploys. `render.yaml` now declares `runtime: docker` with
+`dockerfilePath: ./Dockerfile` (no `image:` block), so Render pulls
+the repo and builds the Dockerfile itself. The workflow shrank to a
+single step — POST the `RENDER_DEPLOY_HOOK` secret; if the secret
+is unset it fails loudly with setup instructions (secret checked in
+shell, never in an `if:`). No Docker Hub secrets, login, build, or
+push remain. README CI/CD sections rewritten in both repos; the new
+workflow contents are prepared for the GitHub web UI (the connector
+cannot push workflow files), keeping the same filenames. Migration
+note: an existing image-runtime Render service cannot be converted
+in place — the service must be recreated from the Blueprint, and
+the new service's deploy hook replaces `RENDER_DEPLOY_HOOK`.

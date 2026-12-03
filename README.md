@@ -96,7 +96,7 @@ tests/
 Dockerfile               python:3.12-slim + entrypoint serving the API on $PORT
 docker-compose.yml       the API container on 127.0.0.1:9440
 docker-entrypoint.sh     serve the API (all environments, or $NUTANIXSIM_ENVS)
-render.yaml              Render Blueprint: web service from the Docker Hub image
+render.yaml              Render Blueprint: web service Render builds from the Dockerfile
 .env.example             API_HOST/API_PORT, NUTANIXSIM_USERNAME/PASSWORD, NUTANIXSIM_ENVS
 PROMPTS.md               log of the prompts that built this project
 requirements.txt         fastapi, uvicorn, pyyaml, httpx
@@ -456,38 +456,46 @@ curl -s http://127.0.0.1:9440/health
 `NUTANIXSIM_ENVS=default` — so `?env=dev` answers there only when
 the variable is widened.)
 
-## CI/CD pipeline (Docker Hub → Render)
+## CI/CD pipeline (GitHub → Render, no Docker Hub)
 
-Same shape as vcsim-lab: a push to `main` builds the image, pushes it
-to Docker Hub as `squarebing/nutanixsim-lab:latest` (+ the commit SHA),
-and then POSTs the Render deploy hook so the Render service pulls the
-new `:latest`. The workflow is `.github/workflows/docker-publish.yml`;
-docs-only pushes are skipped and superseded runs are cancelled.
+A push to `main` redeploys the service directly on Render — Docker
+Hub is not involved:
+
+```
+push to main
+  -> GitHub Actions (.github/workflows/docker-publish.yml, "Deploy to Render")
+  -> POST the Render deploy hook (the workflow's only step)
+  -> Render pulls the repo, builds the Dockerfile itself, deploys
+```
+
+`render.yaml` declares the service with `runtime: docker`, so Render
+builds the image from the repo's `Dockerfile`; `autoDeploy` is off,
+so the hook is the single deploy trigger. Docs-only pushes are
+skipped and superseded runs are cancelled.
 
 One-time setup:
 
-1. **GitHub secrets** (repo → Settings → Secrets and variables →
-   Actions): `DOCKERHUB_USERNAME` (`squarebing`) and
-   `DOCKERHUB_TOKEN` (a Docker Hub access token). `RENDER_DEPLOY_HOOK`
-   comes in step 3.
-2. **First push to `main`** — Actions publishes
-   `squarebing/nutanixsim-lab:latest`.
-3. **Render Blueprint** — Render Dashboard → New → Blueprint → connect
-   `squarebing/nutanixsim-lab`. `render.yaml` creates the free web
-   service `nutanixsim-lab` from that image, served at
+1. **Render Blueprint** — Render Dashboard → New → Blueprint →
+   connect `squarebing/nutanixsim-lab`. `render.yaml` creates the
+   free web service `nutanixsim-lab`, served at
    `https://nutanixsim-lab.onrender.com` (Render may append a suffix
-   if the name is taken — the dashboard shows the real URL).
-   Then copy the service's Deploy Hook URL (service → Settings →
-   Deploy Hook) into the `RENDER_DEPLOY_HOOK` GitHub secret.
-4. Later pushes redeploy automatically through the hook. Free Render
-   services spin down after ~15 idle minutes and take ~1 minute to
-   wake; the lab is rebuilt from the YAML in memory on every wake, so
-   a wake always serves the current inventory.
+   if the name is taken — the dashboard shows the real URL). Set
+   `NUTANIXSIM_ENVS` when prompted (`default` is enough — see
+   "Multiple environments").
+2. **Deploy hook** — copy the service's Deploy Hook URL (service →
+   Settings → Deploy Hook) into the `RENDER_DEPLOY_HOOK` GitHub
+   repo secret (repo → Settings → Secrets and variables → Actions).
+   Without it the workflow fails loudly with instructions; it never
+   silently skips the deploy.
+3. Later pushes redeploy automatically through the hook. Free
+   Render services spin down after ~15 idle minutes and take ~1
+   minute to wake; the lab is rebuilt from the YAML in memory on
+   every wake, so a wake always serves the current inventory.
 
-Note: the GitHub App used by Muse cannot create workflow files, so
-`.github/workflows/docker-publish.yml` must be added through the
-GitHub web UI on first publish (its exact contents are prepared with
-the project) — everything else is pushed by Muse.
+Note: the GitHub App used by Muse cannot create or edit workflow
+files, so `.github/workflows/docker-publish.yml` is maintained
+through the GitHub web UI (its exact contents are prepared with the
+project) — everything else is pushed by Muse.
 
 ## Honesty notes — declared vs. real
 
